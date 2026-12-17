@@ -37,6 +37,7 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:cente
 .hero-wrap{position:relative;height:340vh}
 .hero{position:sticky;top:0;height:100svh;overflow:hidden;background:#0f0518}
 .hero canvas,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape){.hero .poster{object-fit:contain;background:#0f0518}}
 .hero canvas{opacity:0;transition:opacity .6s ease}
 .hero.frames-ready canvas{opacity:1}
 .hero .scrim{position:absolute;inset:0;background:
@@ -146,7 +147,7 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
 
 <div class="hero-wrap" id="top">
   <div class="hero" id="hero">
-    <img class="poster" src="assets/poster.jpg" alt="Shawarma spit rotating in front of glowing heating elements">
+    <img class="poster" src="assets/poster-vertical.jpg" alt="Shawarma spit rotating in front of glowing heating elements">
     <canvas id="frames" aria-hidden="true"></canvas>
     <div class="tint" id="tint"></div>
     <div class="scrim"></div>
@@ -261,17 +262,18 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>
-/* perf-v2: mobile frame set, immediate priority preload, rAF dedupe, scrub 1 */
+/* perf-v3-vertical: native 9:16 spit clip, sharp portrait frames, immediate priority preload, rAF dedupe */
 (function(){
   "use strict";
-  /* Mobile / low-memory devices get every other frame at 720px
-     (assets/frames-m/, 36 frames, ~0.77MB); desktop keeps the full
-     72-frame 960px sequence (assets/frames/, ~2.4MB). */
+  /* Vertical 9:16 source (native 720x1280, delivered 1080x1920):
+     mobile 36 frames 640x1138 (assets/hero-vm/, ~1.69MB),
+     desktop 48 frames 720x1280 native (assets/hero-v/, ~3.31MB).
+     No landscape crop/stretch on portrait phones. */
   var isMobile = window.matchMedia("(max-width: 760px)").matches ||
     (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
     (window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 1180);
-  var FRAME_COUNT = isMobile ? 36 : 72;
-  var FRAME_DIR = isMobile ? "assets/frames-m/f" : "assets/frames/f";
+  var FRAME_COUNT = isMobile ? 36 : 48;
+  var FRAME_DIR = isMobile ? "assets/hero-vm/f" : "assets/hero-v/f";
   var FRAME_PATH = function(i){
     return FRAME_DIR + String(i+1).padStart(3,"0") + ".webp";
   };
@@ -373,13 +375,42 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
     forceDraw = true;
     scheduleDraw(current);
   }
+  var backdrop = document.createElement("canvas");
+  backdrop.width = 72; backdrop.height = 128;
+  var bctx = backdrop.getContext("2d");
   function cover(img, scale, alpha){
     if (!img || !img.naturalWidth) return;
     var cw=canvas.width, ch=canvas.height;
-    var s=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*(scale||1);
-    var w=img.naturalWidth*s, h=img.naturalHeight*s;
     ctx.globalAlpha = alpha==null?1:alpha;
-    ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
+    if (cw > ch && img.naturalHeight > img.naturalWidth){
+      /* Landscape viewport + portrait frame: sharp full-height column
+         centered, pillarbox sides filled with a cheap blurred backdrop
+         (tiny offscreen downscale + bilinear upscale, no ctx.filter).
+         Backdrop drawn only in the side rects so crossfade alpha math
+         stays correct. */
+      var hs=ch/img.naturalHeight*(scale||1);
+      var hw=img.naturalWidth*hs, hh=img.naturalHeight*hs;
+      var hx=(cw-hw)/2, hy=(ch-hh)/2;
+      if (hx > 0){
+        bctx.drawImage(img,0,0,backdrop.width,backdrop.height);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0,0,hx,ch); ctx.rect(hx+hw,0,cw-hx-hw,ch);
+        ctx.clip();
+        var bs=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*1.2;
+        var bw=img.naturalWidth*bs, bh=img.naturalHeight*bs;
+        ctx.drawImage(backdrop,(cw-bw)/2,(ch-bh)/2,bw,bh);
+        ctx.fillStyle="rgba(15,5,24,0.55)";
+        ctx.fillRect(0,0,cw,ch);
+        ctx.restore();
+        ctx.globalAlpha = alpha==null?1:alpha;
+      }
+      ctx.drawImage(img,hx,hy,hw,hh);
+    } else {
+      var s=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*(scale||1);
+      var w=img.naturalWidth*s, h=img.naturalHeight*s;
+      ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
+    }
     ctx.globalAlpha = 1;
   }
   function nearestFrame(idx){
