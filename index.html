@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pita My Shawarma — Pittsburgh Restaurant, Food Truck &amp; Catering</title>
+<meta name="description" content="Pita My Shawarma in Pittsburgh: shawarma carved off the spit, fresh pita, food truck and catering. Hours and menu at pitamyshawarma.com.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("assets/fonts/bebas.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Inter;font-weight:400;src:url("assets/fonts/inter400.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url("assets/fonts/inter600.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Inter;font-weight:700;src:url("assets/fonts/inter700.ttf") format("truetype");font-display:swap}
+</style>
+<style>
+:root{
+  --ink:#120b06; --ink2:#1c1108; --cream:#f6ecdb; --amber:#e8a33d;
+  --ember:#c2451e; --muted:#cbb99e; --line:rgba(246,236,219,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(16px,4vw,44px);background:linear-gradient(180deg,rgba(10,6,3,.88),rgba(10,6,3,.55) 70%,rgba(10,6,3,0))}
+.wordmark{font-family:"Bebas Neue",sans-serif;font-size:clamp(22px,3vw,30px);letter-spacing:.14em;text-decoration:none;white-space:nowrap}
+.wordmark em{font-style:normal;color:var(--amber)}
+.head-cta{font-weight:700;font-size:14px;text-decoration:none;background:var(--ember);color:#fff;
+  padding:10px 18px;border-radius:6px;white-space:nowrap}
+.head-cta:hover{background:#a93a18}
+
+/* ---------- hero ---------- */
+.hero-wrap{position:relative;height:340vh}
+.hero{position:sticky;top:0;height:100svh;overflow:hidden;background:#0a0603}
+.hero canvas,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero canvas{opacity:0;transition:opacity .6s ease}
+.hero.frames-ready canvas{opacity:1}
+.hero .scrim{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(10,6,3,.45),rgba(10,6,3,0) 32%,rgba(10,6,3,0) 55%,rgba(10,6,3,.78));
+  pointer-events:none}
+.hero .tint{position:absolute;inset:0;background:#000;opacity:.12;pointer-events:none;mix-blend-mode:multiply}
+.hero-copy{position:absolute;inset:auto 0 0 0;padding:0 clamp(18px,5vw,64px) clamp(56px,9vh,96px);z-index:3}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.phase{position:absolute;left:clamp(18px,5vw,64px);right:clamp(18px,5vw,64px);bottom:clamp(56px,9vh,96px);
+  opacity:0;transform:translateY(26px);pointer-events:none}
+.phase.active{pointer-events:auto}
+.phase h1,.phase h2{font-family:"Bebas Neue",sans-serif;font-weight:400;line-height:.94;
+  font-size:clamp(52px,11vw,138px);letter-spacing:.015em;text-transform:uppercase;max-width:11ch;
+  text-shadow:0 4px 34px rgba(0,0,0,.55)}
+.phase h1 span,.phase h2 span{color:var(--amber)}
+.phase p{margin-top:14px;max-width:46ch;font-size:clamp(15px,1.6vw,18px);color:#f1e4cd;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hero-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;font-weight:700;font-size:15px;text-decoration:none;padding:13px 22px;border-radius:6px}
+.btn-solid{background:var(--amber);color:#1c1108}
+.btn-solid:hover{background:#f2b355}
+.btn-ghost{border:1px solid rgba(246,236,219,.55);color:var(--cream);background:rgba(10,6,3,.28)}
+.scroll-hint{position:absolute;right:clamp(16px,4vw,44px);bottom:26px;z-index:4;font-size:11px;font-weight:700;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl}
+.progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(246,236,219,.14);z-index:5}
+.progress i{display:block;height:100%;width:0;background:var(--amber)}
+
+/* ---------- sections ---------- */
+section{padding:clamp(64px,10vw,120px) clamp(18px,5vw,64px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sec-kicker{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+h2.sec{font-family:"Bebas Neue",sans-serif;font-weight:400;text-transform:uppercase;line-height:.96;
+  font-size:clamp(40px,6.5vw,76px);letter-spacing:.015em;max-width:16ch}
+.lede{margin-top:18px;max-width:62ch;color:var(--muted);font-size:clamp(16px,1.7vw,19px)}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:center}
+.split figure{border-radius:10px;overflow:hidden}
+.split figure img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
+.features{background:var(--ink2);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.card{border:1px solid var(--line);border-radius:10px;padding:28px;background:rgba(246,236,219,.03)}
+.card .num{font-family:"Bebas Neue",sans-serif;font-size:20px;color:var(--amber);letter-spacing:.2em}
+.card h3{font-size:20px;margin:12px 0 10px}
+.card p{color:var(--muted);font-size:15px}
+.cta-band{text-align:center}
+.cta-band h2{margin:0 auto}
+.cta-band .lede{margin-inline:auto}
+.cta-band .btn{margin-top:30px;font-size:17px;padding:16px 30px}
+footer{border-top:1px solid var(--line);padding:34px clamp(18px,5vw,64px);display:flex;flex-wrap:wrap;gap:14px;
+  justify-content:space-between;color:var(--muted);font-size:14px}
+footer a{color:var(--cream);text-decoration:none;font-weight:600}
+
+@media (max-width:760px){
+  .split{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .phase h1,.phase h2{font-size:clamp(48px,15vw,72px)}
+  .scroll-hint{display:none}
+  .head-cta{padding:9px 13px;font-size:13px}
+  .wordmark{font-size:20px;letter-spacing:.09em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-wrap{height:100svh}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="#top">PITA <em>MY</em> SHAWARMA</a>
+  <a class="head-cta" href="https://pitamyshawarma.com">Menu &amp; hours</a>
+</header>
+
+<div class="hero-wrap" id="top">
+  <div class="hero" id="hero">
+    <img class="poster" src="assets/poster.jpg" alt="Shawarma spit rotating in front of glowing heating elements">
+    <canvas id="frames" aria-hidden="true"></canvas>
+    <div class="tint" id="tint"></div>
+    <div class="scrim"></div>
+
+    <div class="phase" data-phase="0">
+      <p class="kicker">Pittsburgh · Restaurant · Food Truck · Catering</p>
+      <h1>Carved off <span>the spit.</span></h1>
+      <p>Marinated meat turning over the flame all day, shaved to order and wrapped in warm pita.</p>
+    </div>
+
+    <div class="phase" data-phase="1">
+      <p class="kicker">Fresh, every wrap</p>
+      <h2>Built <span>by hand.</span></h2>
+      <p>Tomato, onion, pickles, parsley and garlic sauce — layered in while the meat is still steaming.</p>
+    </div>
+
+    <div class="phase" data-phase="2">
+      <p class="kicker">Hungry?</p>
+      <h2>Come <span>get one.</span></h2>
+      <p>See today's hours, the full menu and where the truck is parked.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="https://pitamyshawarma.com">Menu &amp; hours</a>
+        <a class="btn btn-ghost" href="#catering">Catering &amp; truck</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint">Scroll</div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <p class="sec-kicker">The wrap</p>
+      <h2 class="sec">Slow fire. Fast lunch.</h2>
+      <p class="lede">Shawarma is patience you can taste: meat stacked and marinated, roasted slowly on the vertical spit, then carved thin so every bite gets the crisped edge and the juicy center. Rolled tight in pita with fresh vegetables and garlic sauce, it is built to be eaten with both hands and no regrets.</p>
+      <p class="lede">Restaurant, food truck and catering across Pittsburgh — same spit, same wrap, wherever you find us.</p>
+    </div>
+    <figure><img src="assets/ingredients.webp" alt="Pita with tomato, onion, pickles, parsley and lemon in mid-air" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="features" id="catering">
+  <div class="wrap">
+    <p class="sec-kicker">Good to know</p>
+    <h2 class="sec">Hours that keep up with us</h2>
+    <div class="grid">
+      <article class="card">
+        <p class="num">01</p>
+        <h3>Google-synced hours</h3>
+        <p>Our website hours sync with Google, so when the truck moves or the kitchen closes early for catering, the hours you see are the hours we keep. No guessing, no wasted trip.</p>
+      </article>
+      <article class="card">
+        <p class="num">02</p>
+        <h3>Ask the chatbot</h3>
+        <p>Questions at midnight? The site's AI chatbot answers the common ones — menu, catering, where to find us — so you get an answer without waiting for us to come up for air.</p>
+      </article>
+      <article class="card">
+        <p class="num">03</p>
+        <h3>Truck &amp; catering</h3>
+        <p>Office lunches, weddings, festivals: the truck rolls and the catering trays travel. Start the conversation on the main site and we will bring the spit to you.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap">
+    <p class="sec-kicker">Pita My Shawarma</p>
+    <h2 class="sec">Today's hours. Today's menu.</h2>
+    <p class="lede">Everything current — hours, menu and truck location — lives on the main site.</p>
+    <a class="btn btn-solid" href="https://pitamyshawarma.com">pitamyshawarma.com</a>
+  </div>
+</section>
+
+<footer>
+  <span>Pita My Shawarma · Pittsburgh, PA</span>
+  <span>Prototype concept · Website by <a href="https://ost4p.com/website">OL Website Design</a></span>
+</footer>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var FRAME_COUNT = 72;               // assets/frames/f001.webp … f072.webp
+  var FRAME_PATH = function(i){
+    return "assets/frames/f" + String(i+1).padStart(3,"0") + ".webp";
+  };
+  var hero = document.getElementById("hero");
+  var canvas = document.getElementById("frames");
+  var ctx = canvas.getContext("2d");
+  var bar = document.getElementById("progressBar");
+  var tint = document.getElementById("tint");
+  var phases = Array.prototype.slice.call(document.querySelectorAll(".phase"));
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Fallback stills (used if frame sequence is unavailable):
+     crossfade + slow zoom driven by the same scroll progress. */
+  var stills = ["assets/wrap.webp","assets/ingredients.webp","assets/wrap.webp"]
+    .map(function(src){ var im = new Image(); im.src = src; return im; });
+
+  var frames = [], loaded = 0, useFrames = false;
+  function preload(){
+    for (var i=0;i<FRAME_COUNT;i++){
+      (function(idx){
+        var im = new Image();
+        im.onload = im.onerror = function(){
+          if (im.naturalWidth) frames[idx] = im;
+          if (++loaded === FRAME_COUNT){
+            useFrames = frames.filter(Boolean).length >= FRAME_COUNT*0.8;
+            if (useFrames) hero.classList.add("frames-ready");
+            draw(current);
+          }
+        };
+        im.src = FRAME_PATH(idx);
+      })(i);
+    }
+  }
+
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio||1, 2);
+    canvas.width  = Math.round(hero.clientWidth  * dpr);
+    canvas.height = Math.round(hero.clientHeight * dpr);
+    draw(current);
+  }
+  function cover(img, scale, alpha){
+    if (!img || !img.naturalWidth) return;
+    var cw=canvas.width, ch=canvas.height;
+    var s=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*(scale||1);
+    var w=img.naturalWidth*s, h=img.naturalHeight*s;
+    ctx.globalAlpha = alpha==null?1:alpha;
+    ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
+    ctx.globalAlpha = 1;
+  }
+  var current = 0;
+  function draw(p){
+    current = p;
+    if (!canvas.width) return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (useFrames){
+      var idx = Math.min(FRAME_COUNT-1, Math.round(p*(FRAME_COUNT-1)));
+      var img = frames[idx];
+      if (!img){ for(var j=idx;j>=0;j--) if(frames[j]){img=frames[j];break;} }
+      cover(img, 1.02);
+    } else {
+      var seg = Math.min(1.999, p*2), a = Math.floor(seg), f = seg-a;
+      cover(stills[a],   1.06 + f*0.10);
+      if (f>0) cover(stills[a+1], 1.16 - f*0.10, f);
+      hero.classList.add("frames-ready");
+    }
+    bar.style.width = (p*100).toFixed(1)+"%";
+    /* background warmth shifts ember -> deep brown -> near black */
+    var warm = Math.sin(p*Math.PI);
+    tint.style.opacity = (0.10 + warm*0.14).toFixed(3);
+    phases.forEach(function(el,i){
+      var center = i/(phases.length-1), d = Math.abs(p-center);
+      var o = Math.max(0, 1 - d*3.4);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = "translateY("+((1-o)*26)+"px)";
+      el.classList.toggle("active", o>0.55);
+    });
+  }
+
+  window.addEventListener("resize", resize);
+  resize(); draw(0);
+  if (document.readyState === "complete") preload();
+  else window.addEventListener("load", preload);
+
+  if (reduced){
+    draw(0); phases[0].style.opacity=1; phases[0].classList.add("active");
+    return;
+  }
+  if (!window.gsap || !window.ScrollTrigger){
+    /* native fallback: same scrub math without GSAP */
+    var wrap=document.querySelector(".hero-wrap");
+    var onScroll=function(){
+      var max=wrap.offsetHeight-window.innerHeight;
+      var p=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+      draw(p);
+    };
+    window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+  var state = {p:0};
+  gsap.to(state,{
+    p:1, ease:"none",
+    scrollTrigger:{ trigger:".hero-wrap", start:"top top", end:"bottom bottom", scrub:0.35 },
+    onUpdate:function(){ draw(state.p); }
+  });
+})();
+</script>
+</body>
+</html>
