@@ -34,21 +34,29 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:cente
 .head-cta:hover{box-shadow:inset 0 0 0 2px var(--green-lt)}
 
 /* ---------- hero ---------- */
-.hero-wrap{position:relative;height:340vh}
-.hero{position:sticky;top:0;height:100svh;overflow:hidden;background:#0f0518}
-.hero canvas,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media (orientation:landscape){.hero .poster{object-fit:contain;background:#0f0518}}
-.hero canvas{opacity:0;transition:opacity .6s ease}
-.hero.frames-ready canvas{opacity:1}
+.hero-wrap{position:relative;height:100vh;height:100svh}
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#0f0518}
+.hero .poster,.hero .hero-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .hero-backdrop{display:none}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape){
+  .hero .hero-backdrop{display:block;transform:scale(1.1)}
+  .hero .poster,.hero video{width:auto;max-width:100%;margin-inline:auto;object-fit:contain}
+}
+.hero .play-btn{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;
+  width:76px;height:76px;border-radius:50%;border:2px solid var(--green-lt);cursor:pointer;
+  background:rgba(1,116,108,.82);color:#fff;font-size:26px;display:none;align-items:center;justify-content:center}
+.hero.needs-play .play-btn{display:flex}
 .hero .scrim{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(15,5,24,.5),rgba(15,5,24,0) 32%,rgba(15,5,24,0) 55%,rgba(15,5,24,.82));
   pointer-events:none}
-.hero .tint{position:absolute;inset:0;background:#000;opacity:.12;pointer-events:none;mix-blend-mode:multiply}
+.hero .tint{position:absolute;inset:0;background:#000;opacity:.12;pointer-events:none;}
 .hero-copy{position:absolute;inset:auto 0 0 0;padding:0 clamp(18px,5vw,64px) clamp(56px,9vh,96px);z-index:3}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
 .phase{position:absolute;left:clamp(18px,5vw,64px);right:clamp(18px,5vw,64px);bottom:clamp(56px,9vh,96px);
   opacity:0;transform:translateY(26px);pointer-events:none}
-.phase.active{pointer-events:auto}
+.phase{transition:opacity .65s ease,transform .65s ease}
+.phase.active{opacity:1;transform:none;pointer-events:auto}
 .phase h1,.phase h2{font-family:"Bebas Neue",sans-serif;font-weight:400;line-height:.94;
   font-size:clamp(52px,11vw,138px);letter-spacing:.015em;text-transform:uppercase;max-width:11ch;
   text-shadow:0 4px 34px rgba(0,0,0,.55)}
@@ -63,7 +71,7 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:cente
 .scroll-hint{position:absolute;right:clamp(16px,4vw,44px);bottom:26px;z-index:4;font-size:11px;font-weight:700;
   letter-spacing:.3em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl}
 .progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(246,236,219,.14);z-index:5}
-.progress i{display:block;height:100%;width:0;background:var(--green)}
+.progress i{display:block;height:100%;width:100%;background:var(--green);transform:scaleX(0);transform-origin:left}
 
 /* ---------- sections ---------- */
 section{padding:clamp(64px,10vw,120px) clamp(18px,5vw,64px)}
@@ -101,7 +109,7 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .hero-wrap{height:100svh}
+  .phase{transition:none}
 }
 
 /* ---------- how it's built (real-photo assembly) ---------- */
@@ -147,12 +155,15 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
 
 <div class="hero-wrap" id="top">
   <div class="hero" id="hero">
+    <img class="hero-backdrop" src="assets/poster-backdrop.webp" alt="" aria-hidden="true">
     <img class="poster" src="assets/poster-vertical.jpg" alt="Shawarma spit rotating in front of glowing heating elements">
-    <canvas id="frames" aria-hidden="true"></canvas>
+    <video id="heroVideo" autoplay muted loop playsinline preload="none" width="720" height="1280"
+      poster="assets/poster-vertical.jpg" data-src="assets/hero-spit.mp4" aria-hidden="true"></video>
+    <button class="play-btn" id="heroPlay" type="button" aria-label="Play hero video">&#9654;</button>
     <div class="tint" id="tint"></div>
     <div class="scrim"></div>
 
-    <div class="phase" data-phase="0">
+    <div class="phase active" data-phase="0">
       <p class="kicker">Pittsburgh · Restaurant · Food Truck · Catering</p>
       <h1>Carved off <span>the spit.</span></h1>
       <p>Marinated meat turning over the flame all day, shaved to order and wrapped in warm pita.</p>
@@ -262,244 +273,92 @@ footer a{color:var(--cream);text-decoration:none;font-weight:600}
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script>
-/* perf-v3-vertical: native 9:16 spit clip, sharp portrait frames, immediate priority preload, rAF dedupe */
+/* perf-v4-autoplay: hero is a native muted looping <video> (hardware
+   decoded, full 24fps, sharp) instead of scroll-scrubbed frames.
+   Headline phases crossfade in sync with clip time. */
 (function(){
   "use strict";
-  /* Vertical 9:16 source (native 720x1280, delivered 1080x1920):
-     mobile 36 frames 640x1138 (assets/hero-vm/, ~1.69MB),
-     desktop 48 frames 720x1280 native (assets/hero-v/, ~3.31MB).
-     No landscape crop/stretch on portrait phones. */
-  var isMobile = window.matchMedia("(max-width: 760px)").matches ||
-    (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
-    (window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 1180);
-  var FRAME_COUNT = isMobile ? 36 : 48;
-  var FRAME_DIR = isMobile ? "assets/hero-vm/f" : "assets/hero-v/f";
-  var FRAME_PATH = function(i){
-    return FRAME_DIR + String(i+1).padStart(3,"0") + ".webp";
-  };
-  var hero = document.getElementById("hero");
-  var canvas = document.getElementById("frames");
-  var ctx = canvas.getContext("2d", { alpha:false });
-  var bar = document.getElementById("progressBar");
-  var tint = document.getElementById("tint");
-  var phases = Array.prototype.slice.call(document.querySelectorAll(".phase"));
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero=document.getElementById("hero");
+  var video=document.getElementById("heroVideo");
+  var playBtn=document.getElementById("heroPlay");
+  var bar=document.getElementById("progressBar");
+  var phases=Array.prototype.slice.call(document.querySelectorAll(".phase"));
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var conn=navigator.connection||{};
+  var saveData=!!conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType||"");
+  var inView=true;
 
-  /* Fallback stills (used if frame sequence is unavailable):
-     crossfade + slow zoom driven by the same scroll progress.
-     Loaded lazily, only if the frame sequence actually fails. */
-  var stills = null;
-  function loadStills(){
-    if (stills) return;
-    stills = ["assets/wrap.webp","assets/ingredients.webp","assets/wrap.webp"]
-      .map(function(src){ var im = new Image(); im.src = src; return im; });
+  function setPhase(i){
+    phases.forEach(function(el,j){
+      var on=j===i;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-hidden", on?"false":"true");
+      if ("inert" in el) el.inert=!on;
+    });
+  }
+  setPhase(0);
+  video.muted=true; video.defaultMuted=true;
+  var userStarted=false;
+  function ensureSrc(){
+    if (!video.src){ video.src=video.getAttribute("data-src"); }
+  }
+  function showPlay(){ hero.classList.add("needs-play"); }
+  function hidePlay(){ hero.classList.remove("needs-play"); }
+  function tryPlay(){
+    if ((reduced || saveData) && !userStarted) return;
+    if (!inView) return;
+    ensureSrc();
+    var p=video.play();
+    if (p && p.catch) p.catch(function(err){
+      if (err && err.name==="AbortError") return; /* pause raced play */
+      showPlay();
+    });
   }
 
-  /* mode: "poster" (nothing drawn yet) -> "frames" or "stills" */
-  var mode = "poster";
-  var frames = new Array(FRAME_COUNT), settled = 0, succeeded = 0;
-  var current = 0, lastDrawnIdx = -1, lastP = -1, rafId = 0, forceDraw = true;
-
-  function maybeReady(){
-    /* Show the canvas as soon as the opening frames are decoded instead
-       of waiting for the whole sequence; poster covers the gap. */
-    if (mode === "poster" && frames[0] && succeeded >= Math.min(8, FRAME_COUNT)){
-      mode = "frames";
-      hero.classList.add("frames-ready");
-      forceDraw = true;
-      scheduleDraw(current);
-    }
-    if (settled === FRAME_COUNT && succeeded < FRAME_COUNT*0.5){
-      /* Sequence mostly failed: fall back to still crossfade. */
-      loadStills();
-      mode = "stills";
-      hero.classList.add("frames-ready");
-      forceDraw = true;
-      scheduleDraw(current);
-    }
+  if (reduced || saveData){
+    /* Poster + tap-to-play: src not assigned, so nothing downloads.
+       Show final phase so hero CTAs are reachable while paused. */
+    video.removeAttribute("autoplay");
+    showPlay();
+    setPhase(phases.length-1);
+  } else {
+    video.preload="auto";
+    tryPlay();
   }
-  function loadFrame(idx, priority){
-    var im = new Image();
-    im.decoding = "async";
-    if ("fetchPriority" in im) im.fetchPriority = priority ? "high" : "low";
-    var counted = false;
-    var done = function(ok){
-      if (counted) return; counted = true;
-      settled++;
-      if (ok && im.naturalWidth){ frames[idx] = im; succeeded++; }
-      maybeReady();
-      if (mode === "frames") scheduleDraw(current);
-    };
-    im.src = FRAME_PATH(idx);
-    if (im.decode){
-      im.decode().then(function(){ done(true); }, function(){
-        /* decode() can reject for not-yet-loaded images in some browsers;
-           fall back to load events before declaring failure. */
-        if (im.complete) done(!!im.naturalWidth);
-        else {
-          im.onload = function(){ done(true); };
-          im.onerror = function(){ done(false); };
-        }
+  playBtn.addEventListener("click",function(){
+    userStarted=true;
+    hidePlay();
+    video.preload="auto";
+    ensureSrc();
+    var p=video.play();
+    if (p && p.catch) p.catch(function(err){
+      if (!err || err.name!=="AbortError") showPlay();
+    });
+  });
+  video.addEventListener("playing",hidePlay);
+  video.addEventListener("error",function(){ video.style.display="none"; hidePlay(); },true);
+
+  /* Pause off-screen, resume on return. */
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        inView=e.isIntersecting;
+        if (!inView) video.pause();
+        else tryPlay();
       });
-    } else {
-      im.onload = function(){ done(true); };
-      im.onerror = function(){ done(false); };
-    }
+    },{threshold:0.15}).observe(hero);
   }
-  function preload(){
-    /* Start immediately (script is at end of body, first paint not blocked:
-       poster is already in the DOM). First 12 frames go first at high
-       priority; the rest trickle in during idle time so they don't
-       compete with fonts/content. */
-    var PRIORITY = Math.min(12, FRAME_COUNT);
-    for (var i=0;i<PRIORITY;i++) loadFrame(i, i<3);
-    var next = PRIORITY;
-    var step = function(){
-      var batch = 0;
-      while (next < FRAME_COUNT && batch < 6){ loadFrame(next++, false); batch++; }
-      if (next < FRAME_COUNT) scheduleIdle(step);
-    };
-    var scheduleIdle = window.requestIdleCallback
-      ? function(fn){ window.requestIdleCallback(fn, { timeout: 800 }); }
-      : function(fn){ setTimeout(fn, 60); };
-    if (next < FRAME_COUNT) scheduleIdle(step);
-  }
+  document.addEventListener("visibilitychange",function(){
+    if (document.hidden) video.pause();
+    else if (inView) tryPlay();
+  });
 
-  function resize(){
-    var dpr = Math.min(window.devicePixelRatio||1, isMobile ? 1.5 : 2);
-    var w = Math.round(hero.clientWidth  * dpr);
-    var h = Math.round(hero.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h){
-      canvas.width = w; canvas.height = h;
-    }
-    forceDraw = true;
-    scheduleDraw(current);
-  }
-  var backdrop = document.createElement("canvas");
-  backdrop.width = 72; backdrop.height = 128;
-  var bctx = backdrop.getContext("2d");
-  function cover(img, scale, alpha){
-    if (!img || !img.naturalWidth) return;
-    var cw=canvas.width, ch=canvas.height;
-    ctx.globalAlpha = alpha==null?1:alpha;
-    if (cw > ch && img.naturalHeight > img.naturalWidth){
-      /* Landscape viewport + portrait frame: sharp full-height column
-         centered, pillarbox sides filled with a cheap blurred backdrop
-         (tiny offscreen downscale + bilinear upscale, no ctx.filter).
-         Backdrop drawn only in the side rects so crossfade alpha math
-         stays correct. */
-      var hs=ch/img.naturalHeight*(scale||1);
-      var hw=img.naturalWidth*hs, hh=img.naturalHeight*hs;
-      var hx=(cw-hw)/2, hy=(ch-hh)/2;
-      if (hx > 0){
-        bctx.drawImage(img,0,0,backdrop.width,backdrop.height);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0,0,hx,ch); ctx.rect(hx+hw,0,cw-hx-hw,ch);
-        ctx.clip();
-        var bs=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*1.2;
-        var bw=img.naturalWidth*bs, bh=img.naturalHeight*bs;
-        ctx.drawImage(backdrop,(cw-bw)/2,(ch-bh)/2,bw,bh);
-        ctx.fillStyle="rgba(15,5,24,0.55)";
-        ctx.fillRect(0,0,cw,ch);
-        ctx.restore();
-        ctx.globalAlpha = alpha==null?1:alpha;
-      }
-      ctx.drawImage(img,hx,hy,hw,hh);
-    } else {
-      var s=Math.max(cw/img.naturalWidth, ch/img.naturalHeight)*(scale||1);
-      var w=img.naturalWidth*s, h=img.naturalHeight*s;
-      ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
-    }
-    ctx.globalAlpha = 1;
-  }
-  function nearestFrame(idx){
-    if (frames[idx]) return [frames[idx], idx];
-    for (var j=idx;j>=0;j--) if (frames[j]) return [frames[j], j];
-    for (var k=idx+1;k<FRAME_COUNT;k++) if (frames[k]) return [frames[k], k];
-    return null;
-  }
-  function draw(p){
-    current = p;
-    if (!canvas.width || mode === "poster") { updateChrome(p); return; }
-    if (mode === "frames"){
-      var idx = Math.min(FRAME_COUNT-1, Math.round(p*(FRAME_COUNT-1)));
-      /* Frame-index dedupe: identical frame = no canvas repaint.
-         (Chrome below still updates, it is cheap style writes.) */
-      if (idx !== lastDrawnIdx || forceDraw){
-        var found = nearestFrame(idx);
-        /* Record the frame actually drawn, not the requested one, so a
-           late-decoding target frame still paints when it arrives. */
-        if (found){ cover(found[0], 1.02); lastDrawnIdx = found[1]; }
-      }
-    } else { /* stills crossfade needs continuous redraw */
-      var seg = Math.min(1.999, p*2), a = Math.floor(seg), f = seg-a;
-      if (stills){
-        cover(stills[a],   1.06 + f*0.10);
-        if (f>0) cover(stills[a+1], 1.16 - f*0.10, f);
-      }
-      lastDrawnIdx = -1;
-    }
-    forceDraw = false;
-    updateChrome(p);
-  }
-  function updateChrome(p){
-    if (Math.abs(p - lastP) < 0.0004 && !forceDraw) return;
-    lastP = p;
-    bar.style.width = (p*100).toFixed(1)+"%";
-    var warm = Math.sin(p*Math.PI);
-    tint.style.opacity = (0.10 + warm*0.14).toFixed(3);
-    phases.forEach(function(el,i){
-      var center = i/(phases.length-1), d = Math.abs(p-center);
-      var o = Math.max(0, 1 - d*3.4);
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = "translateY("+((1-o)*26)+"px)";
-      el.classList.toggle("active", o>0.55);
-    });
-  }
-  /* Coalesce all draw requests into one rAF tick. */
-  function scheduleDraw(p){
-    current = p;
-    if (rafId) return;
-    rafId = requestAnimationFrame(function(){
-      rafId = 0;
-      draw(current);
-    });
-  }
-
-  var resizeTimer = 0;
-  window.addEventListener("resize", function(){
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 120);
-  }, { passive:true });
-  resize();
-  draw(0);
-  if (!reduced) preload(); /* immediate — do not wait for window load */
-
-  if (reduced){
-    draw(0); phases[0].style.opacity=1; phases[0].classList.add("active");
-    return;
-  }
-  if (!window.gsap || !window.ScrollTrigger){
-    /* native fallback: same scrub math without GSAP */
-    var wrap=document.querySelector(".hero-wrap");
-    var onScroll=function(){
-      var max=wrap.offsetHeight-window.innerHeight;
-      var p=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
-      scheduleDraw(p);
-    };
-    window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
-    return;
-  }
-  gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.config({ ignoreMobileResize:true });
-  var state = {p:0};
-  gsap.to(state,{
-    p:1, ease:"none",
-    /* scrub 1s: motion glides behind the finger instead of tracking it
-       tightly, which hides individual frame steps. */
-    scrollTrigger:{ trigger:".hero-wrap", start:"top top", end:"bottom bottom", scrub:isMobile?0.8:1 },
-    onUpdate:function(){ draw(state.p); }
+  /* Phases + progress follow clip time (8s loop, 3 phases). */
+  video.addEventListener("timeupdate",function(){
+    if (!video.duration) return;
+    var p=video.currentTime/video.duration;
+    bar.style.transform="scaleX("+p.toFixed(4)+")";
+    setPhase(Math.min(phases.length-1, Math.floor(p*phases.length)));
   });
 })();
 </script>
